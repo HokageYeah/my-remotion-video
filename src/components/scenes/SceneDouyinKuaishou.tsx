@@ -1,13 +1,16 @@
+// ---------------------------------------------------------------------------
+// 场景7: 抖音+快手 — 双面板粘土卡片 + 链接解析
+// ---------------------------------------------------------------------------
+
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { COLORS } from "../../lib/constants";
-import { FONT_FAMILY } from "../../lib/theme";
-import { LightBackground } from "../shared/LightBackground";
-import { FeatureCallout } from "../shared/FeatureCallout";
-import { typewriterCount, scaleIn, fadeIn } from "../../lib/animations";
+import { COLORS, VIDEO, LAYOUT } from "../../lib/constants";
+import { FONT_HEADING, FONT_BODY } from "../../lib/theme";
+import { typewriterCount, clayPopIn, fadeIn, fadeUp } from "../../lib/animations";
+import { ClayCard } from "../shared/ClayCard";
 
-const DY_COLOR = "#161823";
-const KS_COLOR = "#FF6A00";
+const DY_COLOR = COLORS.douyin;
+const KS_COLOR = COLORS.kuaishou;
 
 const DY_LINK = "https://v.douyin.com/iRNBf5kM/";
 const KS_LINK = "https://www.kuaishou.com/short-video/3xabc";
@@ -15,190 +18,188 @@ const KS_LINK = "https://www.kuaishou.com/short-video/3xabc";
 export const SceneDouyinKuaishou: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // Left (Douyin) phase
   const dyTypeChars = typewriterCount(frame, DY_LINK.length, 10, 3);
   const dyParseDelay = 50;
   const dyParsed = frame >= dyParseDelay;
   const dyCardDelay = 60;
 
-  // Right (Kuaishou) phase — mirrored, starts 20f later
   const ksOffset = 20;
   const ksTypeChars = typewriterCount(frame, KS_LINK.length, 10 + ksOffset, 3);
   const ksParseDelay = 50 + ksOffset;
   const ksParsed = frame >= ksParseDelay;
   const ksCardDelay = 60 + ksOffset;
 
-  // Center divider
-  const divX = 960;
+  const divX = VIDEO.width / 2;
+
   return (
-    <AbsoluteFill>
-      <LightBackground />
-
+    <AbsoluteFill style={{ background: COLORS.bgLight }}>
       {/* Left half tint */}
-      <div style={{
-        position: "absolute", left: 0, top: 0,
-        width: divX - 1, height: 1080, opacity: 0.03,
-        background: DY_COLOR,
-      }} />
-
+      <div style={{ position: "absolute", left: 0, top: 0, width: divX - 1, height: 1080, background: `${COLORS.clay.indigo}20` }} />
       {/* Right half tint */}
-      <div style={{
-        position: "absolute", left: divX + 1, top: 0,
-        width: divX - 1, height: 1080, opacity: 0.04,
-        background: KS_COLOR,
-      }} />
-
-      {/* Center divider */}
-      <div style={{
-        position: "absolute", left: divX - 1, top: 60,
-        width: 2, height: 900, background: COLORS.border,
-      }} />
+      <div style={{ position: "absolute", left: divX + 1, top: 0, width: divX - 1, height: 1080, background: `${COLORS.clay.orange}20` }} />
+      {/* Center gradient divider */}
+      <div style={{ position: "absolute", left: divX - 2, top: 60, width: 4, height: 900, background: `linear-gradient(180deg, transparent, ${COLORS.textMuted}30, transparent)`, borderRadius: 2 }} />
 
       {/* === DOUYIN (left) === */}
       <div style={{ position: "absolute", left: 80, top: 140, width: 800 }}>
-        {/* Platform label */}
-        <div style={{
-          fontFamily: FONT_FAMILY, fontSize: 28, fontWeight: 700,
-          color: DY_COLOR, marginBottom: 30,
-          ...fadeIn(frame, 0, 15),
-        }}>抖音</div>
-
-        {/* Link input */}
-        <div style={{
-          width: 720, height: 100, borderRadius: 12,
-          border: `1px solid ${COLORS.border}`, background: "#fff",
-          padding: "14px 18px", fontFamily: FONT_FAMILY,
-          fontSize: 16, color: COLORS.textSecondary, lineHeight: 1.6,
-          ...fadeIn(frame, 5, 12),
-        }}>
-          <span style={{ color: COLORS.textPrimary }}>
-            {DY_LINK.slice(0, dyTypeChars)}
-          </span>
-          {dyTypeChars < DY_LINK.length && (
-            <span style={{ opacity: frame % 10 < 5 ? 1 : 0, color: DY_COLOR }}>|</span>
-          )}
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 28, fontWeight: 700, color: DY_COLOR, marginBottom: 30, ...fadeIn(frame, 0, 15) }}>
+          抖音
         </div>
 
-        {/* Parse loader → thumbnail */}
+        <ClayCard
+          radius={LAYOUT.cardBorderRadiusSm}
+          shadow={COLORS.clayShadow}
+          style={{ width: 720, padding: "14px 18px", ...fadeIn(frame, 5, 12) }}
+        >
+          <span style={{ fontFamily: FONT_BODY, fontSize: 16, color: COLORS.textSecondary, lineHeight: 1.6 }}>
+            <span style={{ color: COLORS.textPrimary }}>{DY_LINK.slice(0, dyTypeChars)}</span>
+            {dyTypeChars < DY_LINK.length && <span style={{ opacity: frame % 10 < 5 ? 1 : 0, color: DY_COLOR }}>|</span>}
+          </span>
+        </ClayCard>
+
         {dyParsed && (
-          <div style={{
-            marginTop: 24, width: 720,
-            borderRadius: 14, background: "#fff",
-            border: `1px solid ${COLORS.border}`, boxShadow: COLORS.cardShadow,
-            padding: 20, display: "flex", gap: 16,
-            ...scaleIn(frame, dyCardDelay, 18),
-          }}>
-            <div style={{
-              width: 140, height: 90, borderRadius: 10,
-              background: `linear-gradient(135deg, ${DY_COLOR}, #333)`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                <path d="M8 5L22 14L8 23Z" fill="#fff" />
-              </svg>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
-              <div style={{ fontFamily: FONT_FAMILY, fontSize: 16, fontWeight: 600, color: COLORS.textPrimary }}>
-                视频标题预览
+          <div style={{ marginTop: 24, width: 720, ...clayPopIn(frame, dyCardDelay, 18) }}>
+            <ClayCard
+              radius={LAYOUT.cardBorderRadius}
+              shadow={COLORS.clayShadow}
+              style={{ padding: 20, display: "flex", gap: 16 }}
+            >
+              <div
+                style={{
+                  width: 140,
+                  height: 90,
+                  borderRadius: LAYOUT.cardBorderRadiusXs,
+                  background: `linear-gradient(135deg, ${DY_COLOR}, #A5B4FC)`,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: COLORS.clayBorder,
+                  boxShadow: COLORS.clayShadowSm,
+                }}
+              >
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M8 5L22 14L8 23Z" fill="#fff" /></svg>
               </div>
-              <div style={{ fontFamily: FONT_FAMILY, fontSize: 13, color: COLORS.textMuted }}>
-                00:30 · 抖音
+              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
+                <div style={{ fontFamily: FONT_HEADING, fontSize: 16, fontWeight: 600, color: COLORS.textPrimary }}>视频标题预览</div>
+                <div style={{ fontFamily: FONT_BODY, fontSize: 13, color: COLORS.textMuted }}>00:30 · 抖音</div>
               </div>
-            </div>
+            </ClayCard>
           </div>
         )}
 
-        {/* Download button */}
         {dyParsed && (
-          <div style={{
-            marginTop: 16, display: "inline-flex",
-            background: DY_COLOR, borderRadius: 10,
-            padding: "12px 32px", fontFamily: FONT_FAMILY,
-            fontSize: 16, fontWeight: 600, color: "#fff",
-            ...scaleIn(frame, dyCardDelay + 10, 12),
-          }}>
-            下载视频
+          <div style={{ marginTop: 16, display: "inline-flex" }}>
+            <ClayCard
+              bgColor={DY_COLOR}
+              radius={LAYOUT.cardBorderRadiusXs}
+              shadow={COLORS.clayShadowSm}
+              style={{
+                padding: "12px 32px",
+                fontFamily: FONT_BODY,
+                fontSize: 16,
+                fontWeight: 600,
+                color: "#fff",
+                border: "2px solid rgba(255,255,255,0.3)",
+                ...clayPopIn(frame, dyCardDelay + 10, 12),
+              }}
+            >
+              下载视频
+            </ClayCard>
           </div>
         )}
       </div>
 
       {/* === KUAISHOU (right) === */}
       <div style={{ position: "absolute", right: 80, top: 140, width: 800 }}>
-        <div style={{
-          fontFamily: FONT_FAMILY, fontSize: 28, fontWeight: 700,
-          color: KS_COLOR, marginBottom: 30,
-          ...fadeIn(frame, ksOffset, 15),
-        }}>快手</div>
-
-        <div style={{
-          width: 720, height: 100, borderRadius: 12,
-          border: `1px solid ${COLORS.border}`, background: "#fff",
-          padding: "14px 18px", fontFamily: FONT_FAMILY,
-          fontSize: 16, color: COLORS.textSecondary, lineHeight: 1.6,
-          ...fadeIn(frame, 5 + ksOffset, 12),
-        }}>
-          <span style={{ color: COLORS.textPrimary }}>
-            {KS_LINK.slice(0, ksTypeChars)}
-          </span>
-          {ksTypeChars < KS_LINK.length && (
-            <span style={{ opacity: frame % 10 < 5 ? 1 : 0, color: KS_COLOR }}>|</span>
-          )}
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 28, fontWeight: 700, color: KS_COLOR, marginBottom: 30, ...fadeIn(frame, ksOffset, 15) }}>
+          快手
         </div>
 
+        <ClayCard
+          radius={LAYOUT.cardBorderRadiusSm}
+          shadow={COLORS.clayShadow}
+          style={{ width: 720, padding: "14px 18px", ...fadeIn(frame, 5 + ksOffset, 12) }}
+        >
+          <span style={{ fontFamily: FONT_BODY, fontSize: 16, color: COLORS.textSecondary, lineHeight: 1.6 }}>
+            <span style={{ color: COLORS.textPrimary }}>{KS_LINK.slice(0, ksTypeChars)}</span>
+            {ksTypeChars < KS_LINK.length && <span style={{ opacity: frame % 10 < 5 ? 1 : 0, color: KS_COLOR }}>|</span>}
+          </span>
+        </ClayCard>
+
         {ksParsed && (
-          <div style={{
-            marginTop: 24, width: 720,
-            borderRadius: 14, background: "#fff",
-            border: `1px solid ${COLORS.border}`, boxShadow: COLORS.cardShadow,
-            padding: 20, display: "flex", gap: 16,
-            ...scaleIn(frame, ksCardDelay, 18),
-          }}>
-            <div style={{
-              width: 140, height: 90, borderRadius: 10,
-              background: `linear-gradient(135deg, ${KS_COLOR}, #FFB366)`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                <path d="M8 5L22 14L8 23Z" fill="#fff" />
-              </svg>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
-              <div style={{ fontFamily: FONT_FAMILY, fontSize: 16, fontWeight: 600, color: COLORS.textPrimary }}>
-                短视频标题预览
+          <div style={{ marginTop: 24, width: 720, ...clayPopIn(frame, ksCardDelay, 18) }}>
+            <ClayCard
+              radius={LAYOUT.cardBorderRadius}
+              shadow={COLORS.clayShadow}
+              style={{ padding: 20, display: "flex", gap: 16 }}
+            >
+              <div
+                style={{
+                  width: 140,
+                  height: 90,
+                  borderRadius: LAYOUT.cardBorderRadiusXs,
+                  background: `linear-gradient(135deg, ${KS_COLOR}, #FFB366)`,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: COLORS.clayBorder,
+                  boxShadow: COLORS.clayShadowSm,
+                }}
+              >
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M8 5L22 14L8 23Z" fill="#fff" /></svg>
               </div>
-              <div style={{ fontFamily: FONT_FAMILY, fontSize: 13, color: COLORS.textMuted }}>
-                00:15 · 快手
+              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
+                <div style={{ fontFamily: FONT_HEADING, fontSize: 16, fontWeight: 600, color: COLORS.textPrimary }}>短视频标题预览</div>
+                <div style={{ fontFamily: FONT_BODY, fontSize: 13, color: COLORS.textMuted }}>00:15 · 快手</div>
               </div>
-            </div>
+            </ClayCard>
           </div>
         )}
 
         {ksParsed && (
-          <div style={{
-            marginTop: 16, display: "flex", gap: 12,
-            ...fadeIn(frame, ksCardDelay + 10, 12),
-          }}>
-            <div style={{
-              background: KS_COLOR, borderRadius: 10,
-              padding: "12px 28px", fontFamily: FONT_FAMILY,
-              fontSize: 16, fontWeight: 600, color: "#fff",
-              ...scaleIn(frame, ksCardDelay + 10, 12),
-            }}>
+          <div style={{ marginTop: 16, display: "flex", gap: 12 }}>
+            <ClayCard
+              bgColor={KS_COLOR}
+              radius={LAYOUT.cardBorderRadiusXs}
+              shadow={COLORS.clayShadowSm}
+              style={{
+                padding: "12px 28px",
+                fontFamily: FONT_BODY,
+                fontSize: 16,
+                fontWeight: 600,
+                color: "#fff",
+                border: "2px solid rgba(255,255,255,0.3)",
+                ...clayPopIn(frame, ksCardDelay + 10, 12),
+              }}
+            >
               下载视频
-            </div>
-            <div style={{
-              background: `${KS_COLOR}15`, border: `1px solid ${KS_COLOR}40`,
-              borderRadius: 10, padding: "12px 28px",
-              fontFamily: FONT_FAMILY, fontSize: 16, fontWeight: 600, color: KS_COLOR,
-              ...scaleIn(frame, ksCardDelay + 18, 12),
-            }}>
+            </ClayCard>
+            <ClayCard
+              bgColor={`${KS_COLOR}18`}
+              radius={LAYOUT.cardBorderRadiusXs}
+              shadow={COLORS.clayShadowSm}
+              style={{
+                padding: "12px 28px",
+                fontFamily: FONT_BODY,
+                fontSize: 16,
+                fontWeight: 600,
+                color: KS_COLOR,
+                border: `2px solid ${KS_COLOR}50`,
+                ...clayPopIn(frame, ksCardDelay + 18, 12),
+              }}
+            >
               提取音频
-            </div>
+            </ClayCard>
           </div>
         )}
       </div>
 
-      <FeatureCallout text="链接解析，音视频下载，支持抖音快手" delay={150} gradient />
+      {/* Bottom callout */}
+      <div style={{ position: "absolute", bottom: 60, width: VIDEO.width, display: "flex", justifyContent: "center", ...fadeUp(frame, 150, 24) }}>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 32, fontWeight: 600, background: COLORS.gradientPlayful, color: "#fff", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          链接解析，音视频下载，支持抖音快手
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };

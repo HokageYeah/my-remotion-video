@@ -25,9 +25,9 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
     style={{
       width: LAYOUT.moduleCardSize,
       background: "#ffffff",
-      border: `1px solid ${COLORS.border}`,
+      border: COLORS.clayBorder,
       borderRadius: LAYOUT.cardBorderRadius,
-      boxShadow: COLORS.cardShadow,
+      boxShadow: COLORS.clayShadow,
       padding: 24,
       display: "flex",
       flexDirection: "column",
