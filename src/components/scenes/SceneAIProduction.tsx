@@ -1,13 +1,15 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from "remotion";
-import { COLORS } from "../../lib/constants";
-import { FONT_FAMILY } from "../../lib/theme";
+import { COLORS, VIDEO } from "../../lib/constants";
+import { FONT_FAMILY, FONT_HEADING, FONT_BODY } from "../../lib/theme";
 import { DarkBackground } from "../shared/DarkBackground";
 import { FeatureCallout } from "../shared/FeatureCallout";
+import { fadeUp } from "../../lib/animations";
 
 const EASE_OVERSHOOT = Easing.bezier(0.34, 1.56, 0.64, 1);
 const EASE_ENTER = Easing.bezier(0.16, 1, 0.3, 1);
 const ACCENT = COLORS.ai;
+const TITLE_HOLD = 55;
 
 const FEATURES = [
   { emoji: "🎭", name: "AI数字人", desc: "虚拟形象生成" },
@@ -72,7 +74,7 @@ export const SceneAIProduction: React.FC = () => {
   const frame = useCurrentFrame();
 
   // Title
-  const titleDelay = 0;
+  const titleDelay = 0 + TITLE_HOLD;
   const titleOp = interpolate(frame, [titleDelay, titleDelay + 24], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
@@ -81,12 +83,12 @@ export const SceneAIProduction: React.FC = () => {
   });
 
   // Radial glow
-  const glowOp = interpolate(frame, [0, 30], [0, 0.3], {
+  const glowOp = interpolate(frame, [TITLE_HOLD, TITLE_HOLD + 30], [0, 0.3], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
 
   // Preview strip
-  const stripDelay = 120 + FEATURES.length * 20;
+  const stripDelay = 120 + FEATURES.length * 20 + TITLE_HOLD;
   const stripX = interpolate(frame, [stripDelay, stripDelay + 50], [1920, -800], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
@@ -100,6 +102,35 @@ export const SceneAIProduction: React.FC = () => {
   return (
     <AbsoluteFill>
       <DarkBackground />
+
+      {/* Opening title card */}
+      <div style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: VIDEO.width,
+        height: VIDEO.height,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: interpolate(frame, [0, 20, 35, 55], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        zIndex: 10,
+      }}>
+        <div style={{
+          position: "absolute",
+          width: 400,
+          height: 400,
+          borderRadius: 200,
+          background: `radial-gradient(circle, ${ACCENT}15, transparent 70%)`,
+        }} />
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 52, fontWeight: 700, color: ACCENT, textAlign: "center", ...fadeUp(frame, 0, 20) }}>
+          AI 智能制作
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 24, fontWeight: 400, color: COLORS.textSecondary, textAlign: "center", marginTop: 16, ...fadeUp(frame, 10, 20) }}>
+          数字人 · 声音克隆 · 视频翻译 · 图文成片
+        </div>
+      </div>
 
       {/* Radial glow */}
       <div style={{
@@ -135,7 +166,7 @@ export const SceneAIProduction: React.FC = () => {
           <GlowingFeatureCard
             key={f.name}
             emoji={f.emoji} name={f.name} desc={f.desc}
-            delay={15 + i * 20}
+            delay={15 + TITLE_HOLD + i * 20}
           />
         ))}
       </div>
@@ -164,7 +195,7 @@ export const SceneAIProduction: React.FC = () => {
         </div>
       </div>
 
-      <FeatureCallout text="AI驱动，创作无限" delay={200} gradient />
+      <FeatureCallout text="AI驱动，创作无限" delay={200 + TITLE_HOLD} gradient />
     </AbsoluteFill>
   );
 };

@@ -1,12 +1,13 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
-import { COLORS } from "../../lib/constants";
-import { FONT_FAMILY } from "../../lib/theme";
+import { COLORS, VIDEO } from "../../lib/constants";
+import { FONT_FAMILY, FONT_HEADING, FONT_BODY } from "../../lib/theme";
 import { LightBackground } from "../shared/LightBackground";
 import { FeatureCallout } from "../shared/FeatureCallout";
-import { typewriterCount, slideFromRight, scaleIn, fadeIn } from "../../lib/animations";
+import { typewriterCount, slideFromRight, scaleIn, fadeIn, fadeUp } from "../../lib/animations";
 
 const ACCENT = COLORS.ximalaya;
+const TITLE_HOLD = 55;
 
 const RESULTS = [
   { title: "三体有声书全集", author: "粥左罗", dur: "48:32" },
@@ -18,19 +19,48 @@ const TRACKS = ["第01集：疯狂年代", "第02集：红岸基地", "第03集�
 
 export const SceneXimalaya: React.FC = () => {
   const frame = useCurrentFrame();
-  const searchVisible = typewriterCount(frame, 5, 12, 2);
+  const searchVisible = typewriterCount(frame, 5, 12 + TITLE_HOLD, 2);
 
   // Detail panel (40-80)
-  const detailDelay = 40;
+  const detailDelay = 40 + TITLE_HOLD;
   const detailAnim = slideFromRight(frame, detailDelay, 24);
 
   // Download progress (80-120)
-  const dlStart = 80;
-  const badgeDelay = 110;
+  const dlStart = 80 + TITLE_HOLD;
+  const badgeDelay = 110 + TITLE_HOLD;
 
   return (
     <AbsoluteFill>
       <LightBackground />
+
+      {/* Opening title card */}
+      <div style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: VIDEO.width,
+        height: VIDEO.height,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: interpolate(frame, [0, 20, 35, 55], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        zIndex: 10,
+      }}>
+        <div style={{
+          position: "absolute",
+          width: 400,
+          height: 400,
+          borderRadius: 200,
+          background: `radial-gradient(circle, ${ACCENT}15, transparent 70%)`,
+        }} />
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 52, fontWeight: 700, color: ACCENT, textAlign: "center", ...fadeUp(frame, 0, 20) }}>
+          喜马拉雅
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 24, fontWeight: 400, color: COLORS.textSecondary, textAlign: "center", marginTop: 16, ...fadeUp(frame, 10, 20) }}>
+          搜索有声资源，一键下载音频
+        </div>
+      </div>
 
       {/* Search bar */}
       <div style={{
@@ -39,7 +69,7 @@ export const SceneXimalaya: React.FC = () => {
         border: `2px solid ${ACCENT}40`, background: "#ffffff",
         display: "flex", alignItems: "center", padding: "0 18px", gap: 10,
         boxShadow: `0 4px 20px ${ACCENT}12`,
-        opacity: interpolate(frame, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        opacity: interpolate(frame, [TITLE_HOLD, TITLE_HOLD + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
       }}>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
           <circle cx="9" cy="9" r="6" stroke={COLORS.textSecondary} strokeWidth="1.5" />
@@ -58,9 +88,9 @@ export const SceneXimalaya: React.FC = () => {
       }}>
         {RESULTS.map((r, i) => {
           const highlight = i === 0;
-          const a = fadeIn(frame, 20 + i * 10, 14);
+          const a = fadeIn(frame, 20 + TITLE_HOLD + i * 10, 14);
           const hlBorder = highlight && frame >= detailDelay
-            ? `2px solid ${ACCENT}` : `1px solid ${COLORS.border}`;
+            ? `2px solid ${ACCENT}` : `1px solid ${COLORS.clayBorder}`;
           return (
             <div key={i} style={{
               padding: "16px 18px", borderRadius: 12,
@@ -93,7 +123,7 @@ export const SceneXimalaya: React.FC = () => {
       <div style={{
         position: "absolute", top: 190, right: 260, width: 400,
         borderRadius: 14, background: "#ffffff",
-        border: `1px solid ${COLORS.border}`, boxShadow: COLORS.cardShadowLg,
+        border: `1px solid ${COLORS.clayBorder}`, boxShadow: COLORS.clayShadowLg,
         padding: 24, opacity: detailAnim.opacity,
         transform: detailAnim.transform,
       }}>
@@ -137,7 +167,7 @@ export const SceneXimalaya: React.FC = () => {
         </div>
       )}
 
-      <FeatureCallout text="海量有声资源，一键下载" delay={130} gradient />
+      <FeatureCallout text="海量有声资源，一键下载" delay={130 + TITLE_HOLD} gradient />
     </AbsoluteFill>
   );
 };

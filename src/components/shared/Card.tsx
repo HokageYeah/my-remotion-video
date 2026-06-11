@@ -14,9 +14,9 @@ export const Card: React.FC<CardProps> = ({ children, style }) => (
   <div
     style={{
       background: "#ffffff",
-      border: `1px solid ${COLORS.border}`,
+      border: `1px solid ${COLORS.clayBorder}`,
       borderRadius: LAYOUT.cardBorderRadius,
-      boxShadow: COLORS.cardShadow,
+      boxShadow: COLORS.clayShadow,
       padding: LAYOUT.cardPadding,
       ...style,
     }}

@@ -1,14 +1,15 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from "remotion";
-import { COLORS } from "../../lib/constants";
-import { FONT_FAMILY } from "../../lib/theme";
+import { COLORS, VIDEO } from "../../lib/constants";
+import { FONT_FAMILY, FONT_HEADING, FONT_BODY } from "../../lib/theme";
 import { LightBackground } from "../shared/LightBackground";
 import { FeatureCallout } from "../shared/FeatureCallout";
 import { FormatBadge } from "../shared/FormatBadge";
-import { fadeIn } from "../../lib/animations";
+import { fadeIn, fadeUp } from "../../lib/animations";
 
 const ACCENT = COLORS.primary;
 const EASE_OVERSHOOT = Easing.bezier(0.34, 1.56, 0.64, 1);
+const TITLE_HOLD = 55;
 
 const BAR_COUNT = 50;
 
@@ -16,7 +17,7 @@ export const SceneAVOps: React.FC = () => {
   const frame = useCurrentFrame();
 
   // Phase 1: Upload (0-40)
-  const fileDropDelay = 10;
+  const fileDropDelay = 10 + TITLE_HOLD;
   const fileScale = interpolate(frame, [fileDropDelay, fileDropDelay + 20], [0.8, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE_OVERSHOOT,
   });
@@ -25,17 +26,17 @@ export const SceneAVOps: React.FC = () => {
   });
 
   // Phase 2: Waveform (40-90)
-  const waveDelay = 40;
+  const waveDelay = 40 + TITLE_HOLD;
   const waveOp = interpolate(frame, [waveDelay, waveDelay + 15], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
 
   // Timeline markers
-  const tlDelay = 55;
-  const labelsDelay = 65;
+  const tlDelay = 55 + TITLE_HOLD;
+  const labelsDelay = 65 + TITLE_HOLD;
 
   // Phase 3: Convert (90-130)
-  const convertDelay = 90;
+  const convertDelay = 90 + TITLE_HOLD;
   const arrowProg = interpolate(frame, [convertDelay, convertDelay + 30], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
@@ -44,13 +45,42 @@ export const SceneAVOps: React.FC = () => {
     <AbsoluteFill>
       <LightBackground />
 
+      {/* Opening title card */}
+      <div style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: VIDEO.width,
+        height: VIDEO.height,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: interpolate(frame, [0, 20, 35, 55], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        zIndex: 10,
+      }}>
+        <div style={{
+          position: "absolute",
+          width: 400,
+          height: 400,
+          borderRadius: 200,
+          background: `radial-gradient(circle, ${ACCENT}15, transparent 70%)`,
+        }} />
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 52, fontWeight: 700, color: ACCENT, textAlign: "center", ...fadeUp(frame, 0, 20) }}>
+          音视频操作台
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 24, fontWeight: 400, color: COLORS.textSecondary, textAlign: "center", marginTop: 16, ...fadeUp(frame, 10, 20) }}>
+          编辑音视频，格式转换，一站式处理
+        </div>
+      </div>
+
       {/* Phase 1: Drag-drop zone + file drop */}
       <div style={{
         position: "absolute", top: 100, left: "50%", transform: "translateX(-50%)",
         width: 500, height: 200, borderRadius: 16,
-        border: `2px dashed ${COLORS.border}`, background: "#ffffff",
+        border: `2px dashed ${COLORS.clayBorder}`, background: "#ffffff",
         display: "flex", alignItems: "center", justifyContent: "center",
-        opacity: interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        opacity: interpolate(frame, [TITLE_HOLD, TITLE_HOLD + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
       }}>
         {/* Dropped file card */}
         <div style={{
@@ -97,7 +127,7 @@ export const SceneAVOps: React.FC = () => {
       <div style={{
         position: "absolute", top: 490, left: 360, width: 1200, height: 40,
         borderRadius: 8, background: "#fff",
-        border: `1px solid ${COLORS.border}`, overflow: "hidden",
+        border: `1px solid ${COLORS.clayBorder}`, overflow: "hidden",
         opacity: interpolate(frame, [tlDelay, tlDelay + 15], [0, 1], {
           extrapolateLeft: "clamp", extrapolateRight: "clamp",
         }),
@@ -179,7 +209,7 @@ export const SceneAVOps: React.FC = () => {
         </div>
       )}
 
-      <FeatureCallout text="音视频编辑，格式转换，一站式处理" delay={130} gradient />
+      <FeatureCallout text="音视频编辑，格式转换，一站式处理" delay={130 + TITLE_HOLD} gradient />
     </AbsoluteFill>
   );
 };

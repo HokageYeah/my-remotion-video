@@ -84,8 +84,8 @@ export const SceneModuleOverview: React.FC = () => {
             <div key={mod.name} style={{
               width: CARD_W, height: CARD_H,
               borderRadius: 14, background: "#ffffff",
-              border: `1px solid ${COLORS.border}`,
-              boxShadow: COLORS.cardShadow,
+              border: `1px solid ${COLORS.clayBorder}`,
+              boxShadow: COLORS.clayShadow,
               display: "flex", flexDirection: "column",
               alignItems: "center", justifyContent: "center", gap: 8,
               opacity: cardOp,

@@ -1,12 +1,13 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from "remotion";
-import { COLORS } from "../../lib/constants";
-import { FONT_FAMILY } from "../../lib/theme";
+import { COLORS, VIDEO } from "../../lib/constants";
+import { FONT_FAMILY, FONT_HEADING, FONT_BODY } from "../../lib/theme";
 import { LightBackground } from "../shared/LightBackground";
 import { FeatureCallout } from "../shared/FeatureCallout";
-import { typewriterCount, fadeIn, slideFromLeft, scaleIn } from "../../lib/animations";
+import { typewriterCount, fadeIn, slideFromLeft, scaleIn, fadeUp } from "../../lib/animations";
 
 const ACCENT = COLORS.qqmusic;
+const TITLE_HOLD = 55;
 
 const SONGS = [
   { title: "晴天", artist: "周杰伦" },
@@ -25,17 +26,46 @@ const LYRICS = [
 
 export const SceneQQMusic: React.FC = () => {
   const frame = useCurrentFrame();
-  const searchVisible = typewriterCount(frame, 6, 12, 2);
+  const searchVisible = typewriterCount(frame, 6, 12 + TITLE_HOLD, 2);
 
   // Play phase (40-90)
-  const playDelay = 40;
+  const playDelay = 40 + TITLE_HOLD;
 
   // Download phase (90-120)
-  const dlDelay = 100;
+  const dlDelay = 100 + TITLE_HOLD;
 
   return (
     <AbsoluteFill>
       <LightBackground />
+
+      {/* Opening title card */}
+      <div style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: VIDEO.width,
+        height: VIDEO.height,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: interpolate(frame, [0, 20, 35, 55], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        zIndex: 10,
+      }}>
+        <div style={{
+          position: "absolute",
+          width: 400,
+          height: 400,
+          borderRadius: 200,
+          background: `radial-gradient(circle, ${ACCENT}15, transparent 70%)`,
+        }} />
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 52, fontWeight: 700, color: ACCENT, textAlign: "center", ...fadeUp(frame, 0, 20) }}>
+          QQ音乐
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 24, fontWeight: 400, color: COLORS.textSecondary, textAlign: "center", marginTop: 16, ...fadeUp(frame, 10, 20) }}>
+          搜索歌曲，在线播放，本地下载
+        </div>
+      </div>
 
       {/* Search bar */}
       <div style={{
@@ -44,7 +74,7 @@ export const SceneQQMusic: React.FC = () => {
         border: `2px solid ${ACCENT}40`, background: "#ffffff",
         display: "flex", alignItems: "center", padding: "0 18px", gap: 10,
         boxShadow: `0 4px 20px ${ACCENT}12`,
-        ...fadeIn(frame, 0, 12),
+        ...fadeIn(frame, TITLE_HOLD, 12),
       }}>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
           <circle cx="9" cy="9" r="6" stroke={COLORS.textSecondary} strokeWidth="1.5" />
@@ -63,12 +93,12 @@ export const SceneQQMusic: React.FC = () => {
       }}>
         {SONGS.map((s, i) => {
           const active = i === 0;
-          const a = slideFromLeft(frame, 22 + i * 7, 16);
+          const a = slideFromLeft(frame, 22 + TITLE_HOLD + i * 7, 16);
           return (
             <div key={i} style={{
               padding: "12px 16px", borderRadius: 10,
               background: active && frame >= playDelay ? `${ACCENT}10` : "#ffffff",
-              border: active && frame >= playDelay ? `1px solid ${ACCENT}30` : `1px solid ${COLORS.border}`,
+              border: active && frame >= playDelay ? `1px solid ${ACCENT}30` : `1px solid ${COLORS.clayBorder}`,
               display: "flex", alignItems: "center", gap: 12,
               opacity: a.opacity, transform: a.transform,
             }}>
@@ -104,7 +134,7 @@ export const SceneQQMusic: React.FC = () => {
       <div style={{
         position: "absolute", top: 180, right: 240, width: 380,
         borderRadius: 14, background: "#ffffff",
-        border: `1px solid ${COLORS.border}`, boxShadow: COLORS.cardShadow,
+        border: `1px solid ${COLORS.clayBorder}`, boxShadow: COLORS.clayShadow,
         padding: 24, opacity: interpolate(frame, [playDelay, playDelay + 20], [0, 1], {
           extrapolateLeft: "clamp", extrapolateRight: "clamp",
         }),
@@ -121,7 +151,7 @@ export const SceneQQMusic: React.FC = () => {
           歌词
         </div>
         {LYRICS.map((line, i) => {
-          const ld = 55 + i * 12;
+          const ld = 55 + TITLE_HOLD + i * 12;
           return (
             <div key={i} style={{
               fontFamily: FONT_FAMILY, fontSize: 17,
@@ -145,7 +175,7 @@ export const SceneQQMusic: React.FC = () => {
       <div style={{
         position: "absolute", bottom: 140, left: 260, width: 520,
         borderRadius: 12, background: "#ffffff",
-        border: `1px solid ${COLORS.border}`, padding: "14px 20px",
+        border: `1px solid ${COLORS.clayBorder}`, padding: "14px 20px",
         display: "flex", alignItems: "center", gap: 16,
         ...fadeIn(frame, playDelay + 10, 16),
       }}>
@@ -183,7 +213,7 @@ export const SceneQQMusic: React.FC = () => {
         </div>
       )}
 
-      <FeatureCallout text="搜索歌曲，在线播放，本地下载" delay={130} gradient />
+      <FeatureCallout text="搜索歌曲，在线播放，本地下载" delay={130 + TITLE_HOLD} gradient />
     </AbsoluteFill>
   );
 };

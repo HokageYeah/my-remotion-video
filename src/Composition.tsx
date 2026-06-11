@@ -3,10 +3,11 @@
 // ---------------------------------------------------------------------------
 
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, staticFile, interpolate } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { SCENE_DURATIONS, TRANSITION_DURATION } from "./lib/constants";
+import { Audio } from "@remotion/media";
+import { SCENE_DURATIONS, TRANSITION_DURATION, FPS } from "./lib/constants";
 
 import { SceneOpening } from "./components/scenes/SceneOpening";
 import { SceneLogoReveal } from "./components/scenes/SceneLogoReveal";
@@ -24,9 +25,23 @@ import { SceneClosing } from "./components/scenes/SceneClosing";
 const D = SCENE_DURATIONS;
 const T = TRANSITION_DURATION;
 
+// 计算总帧数（含转场重叠）
+const TOTAL_FRAMES =
+  Object.values(D).reduce((s, d) => s + d, 0) - T * 11;
+
 export const YuzuPromo: React.FC = () => {
   return (
     <AbsoluteFill>
+      {/* 背景音乐 — 淡入淡出 */}
+      <Audio
+        src={staticFile("柚子百宝箱.mp3")}
+        volume={(f) =>
+          interpolate(f, [0, FPS * 2, TOTAL_FRAMES - FPS * 3, TOTAL_FRAMES], [0, 0.35, 0.35, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        }
+      />
       <TransitionSeries>
         {/* 1. 问题场景 */}
         <TransitionSeries.Sequence durationInFrames={D.opening}>
